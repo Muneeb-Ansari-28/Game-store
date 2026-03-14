@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <h1>Your Gaming Adventure Starts Here</h1>
+        <p>Discover the best video games across all platforms and genres. From action-packed adventures to strategic challenges, find your next gaming obsession.</p>
+        <button class="btn btn-light btn-lg">Explore Games</button>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Category Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-3">Discover Games</h2>
+            <div class="category-pills">
+                <div class="category-pill active">All Games</div>
+                <div class="category-pill">Action-Adventure</div>
+                <div class="category-pill">Battle Royale</div>
+                <div class="category-pill">FPS</div>
+                <div class="category-pill">Racing</div>
+                <div class="category-pill">RPG</div>
+                <div class="category-pill">Sports</div>
+                <div class="category-pill">Survival</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Games Grid -->
+    <div class="row g-4">
+        {% for game in games %}
+        <div class="col-sm-6 col-md-4 col-lg-3 game-card" data-genre="{{ game.genre }}">
+            <div class="card h-100">
+                <div class="position-relative">
+                    <a href="/game/{{ game.game_id }}" class="text-decoration-none">
+                        <img src="{{ game.image_url }}" class="card-img-top" alt="{{ game.title }}" style="height: 200px; object-fit: cover;">
+                    </a>
+                    <span class="badge bg-secondary position-absolute" style="top: 10px; right: 10px;">{{ game.platform }}</span>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">
+                        <a href="/game/{{ game.game_id }}" class="text-decoration-none text-dark">{{ game.title }}</a>
+                    </h5>
+                    <p class="card-text text-truncate mb-3">{{ game.description }}</p>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary">{{ game.genre }}</span>
+                        {% if game.price == 0 %}
+                        <span class="badge bg-success">Free</span>
+                        {% endif %}
+                    </div>
+                    <div class="mt-auto">
+                        {% if game.price == 0 %}
+                        <h5 class="text-success mb-3">Free to Play</h5>
+                        {% else %}
+                        <h5 class="text-primary mb-3">${{ "%.2f"|format(game.price) }}</h5>
+                        {% endif %}
+                        <div class="d-flex gap-2">
+                            <a href="/game/{{ game.game_id }}" class="btn btn-outline-primary flex-grow-1">Details</a>
+                            <button class="btn btn-success flex-grow-1" onclick="addToCart({{ game.game_id }})">
+                                <i class="bi bi-cart-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const categoryPills = document.querySelectorAll('.category-pill');
+        const gameCards = document.querySelectorAll('.game-card');
+        
+        categoryPills.forEach(pill => {
+            pill.addEventListener('click', function() {
+                // Remove active class from all pills
+                categoryPills.forEach(p => p.classList.remove('active'));
+                
+                // Add active class to clicked pill
+                this.classList.add('active');
+                
+                const selectedCategory = this.textContent;
+                
+                // Show/hide game cards based on selected category
+                gameCards.forEach(card => {
+                    if (selectedCategory === 'All Games') {
+                        card.style.display = 'block';
+                    } else {
+                        if (card.dataset.genre === selectedCategory) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endblock %} 
